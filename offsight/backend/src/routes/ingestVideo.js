@@ -55,16 +55,33 @@ if (CV_WORKER_URL) {
         const actionClass = ALLOWED_ACTIONS.has(req.query.actionClass)
           ? req.query.actionClass
           : "Offside";
-        const upstream = await fetch(
-          `${CV_WORKER_URL}/api/ingest-video?actionClass=${actionClass}`,
-          {
+        const url = `${CV_WORKER_URL}/api/ingest-video?actionClass=${actionClass}`;
+        console.log(`[CV proxy] POST → ${url} | body=${req.body.length}B`);
+        const t0 = Date.now();
+        let upstream;
+        try {
+          upstream = await fetch(url, {
             method: "POST",
             body: req.body,
             headers: { "content-type": "application/octet-stream" },
             signal: AbortSignal.timeout(30_000),
-          }
+          });
+        } catch (fetchErr) {
+          const elapsed = Date.now() - t0;
+          console.error(
+            `[CV proxy] POST fetch threw after ${elapsed}ms | ${fetchErr.name}: ${fetchErr.message}` +
+            (fetchErr.cause ? ` | cause: ${fetchErr.cause}` : "")
+          );
+          throw fetchErr;
+        }
+        const elapsed = Date.now() - t0;
+        const text = await upstream.text();
+        console.log(
+          `[CV proxy] POST ← ${upstream.status} in ${elapsed}ms | body=${text.slice(0, 500)}`
         );
-        res.status(upstream.status).json(await upstream.json());
+        let json;
+        try { json = JSON.parse(text); } catch { json = { raw: text }; }
+        res.status(upstream.status).json(json);
       } catch (err) {
         next(err);
       }
@@ -73,12 +90,34 @@ if (CV_WORKER_URL) {
 
   // GET /api/ingest-video/:jobId — poll worker; when done, stash caseData locally.
   router.get("/ingest-video/:jobId", async (req, res, next) => {
+    const pollUrl = `${CV_WORKER_URL}/api/ingest-video/${req.params.jobId}`;
+    const t0 = Date.now();
     try {
-      const upstream = await fetch(
-        `${CV_WORKER_URL}/api/ingest-video/${req.params.jobId}`,
-        { signal: AbortSignal.timeout(10_000) }
-      );
-      const data = await upstream.json();
+      let upstream;
+      try {
+        upstream = await fetch(pollUrl, { signal: AbortSignal.timeout(10_000) });
+      } catch (fetchErr) {
+        const elapsed = Date.now() - t0;
+        console.error(
+          `[CV proxy] GET poll threw after ${elapsed}ms | ${fetchErr.name}: ${fetchErr.message}` +
+          (fetchErr.cause ? ` | cause: ${fetchErr.cause}` : "")
+        );
+        throw fetchErr;
+      }
+      const elapsed = Date.now() - t0;
+      const text = await upstream.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { raw: text }; }
+
+      if (data.status === "error" || upstream.status >= 400) {
+        console.error(
+          `[CV proxy] GET ← ${upstream.status} in ${elapsed}ms | workerStatus=${data.status} | error=${data.error ?? "(none)"} | body=${text.slice(0, 500)}`
+        );
+      } else {
+        console.log(
+          `[CV proxy] GET ← ${upstream.status} in ${elapsed}ms | workerStatus=${data.status}`
+        );
+      }
 
       if (data.status === "done" && data.caseData && data.caseId) {
         await mkdir(UPLOAD_DIR, { recursive: true });
