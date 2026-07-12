@@ -46,3 +46,6 @@ offsight/backend/data/uploads/
 # the tracked vision-config/ folder and copied back after cloning.
 vision/tracklab/
 vision/sn-gamestate/
+
+# ── Claude Code (per-machine local settings, not for the repo) ──
+.claude/settings.local.json
