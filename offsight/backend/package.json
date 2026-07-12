@@ -1,0 +1,22 @@
+{
+  "name": "offsight-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OffSight backend — serves precomputed match data and runs the Claude reasoning pipeline.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.111.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}

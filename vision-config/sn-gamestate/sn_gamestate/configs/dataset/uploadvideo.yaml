@@ -1,0 +1,10 @@
+defaults:
+  - default
+
+# Runs the GSR pipeline on a single arbitrary .mp4 clip (or a folder of clips)
+# via TrackLab's ExternalVideo loader. No ground-truth labels are required.
+# The video path is mandatory and is provided at launch time, e.g.:
+#   uv run tracklab -cn customvideo dataset.video_path=/abs/path/clip.mp4
+_target_: tracklab.wrappers.ExternalVideo
+
+video_path: ???

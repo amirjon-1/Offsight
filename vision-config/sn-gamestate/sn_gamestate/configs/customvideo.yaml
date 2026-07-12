@@ -1,0 +1,81 @@
+# TrackLab config for running GSR on an arbitrary uploaded video clip.
+# Mirrors soccernet.yaml but:
+#   - reads frames from a single .mp4 via ExternalVideo (no SoccerNet dir/labels)
+#   - drops the jersey_number_detect module (OpenMMLab/mmcv, unbuildable on Apple
+#     Silicon and irrelevant to offside/foul geometry)
+#   - disables evaluation (no ground truth available)
+defaults:
+  - dataset: uploadvideo
+  - eval: gs_hota
+  - engine: offline
+  - visualization: none
+  - modules/bbox_detector: yolo_ultralytics
+  - modules/reid: prtreid
+  - modules/track: bpbreid_strong_sort
+  - modules/team: kmeans_embeddings
+  - modules/team_side: mean_position
+  - modules/tracklet_agg: voting_role
+  - modules/pitch: nbjw_calib
+  - modules/calibration: nbjw_calib
+  - _self_
+
+# Pipeline definition (order in which modules run). Jersey detection removed.
+pipeline:
+  - bbox_detector
+  - reid
+  - track
+  - pitch
+  - calibration
+  - tracklet_agg
+  - team
+  - team_side
+
+# Experiment name
+experiment_name: "sn-gamestate-video"
+
+# Path definitions
+home_dir: "${oc.env:HOME}"
+data_dir: "${project_dir}/data"
+model_dir: "${project_dir}/pretrained_models"
+
+# Machine configuration
+num_cores: 4
+use_wandb: False
+use_rich: True
+
+modules: # Per-module batch sizes (lower if you hit memory issues)
+  bbox_detector: {batch_size: 8}
+  reid: {batch_size: 64}
+  track: {batch_size: 64}
+  pitch: {batch_size: 1}
+  calibration: {batch_size: 1}
+
+# Flags
+test_tracking: True
+eval_tracking: False  # No ground truth for an uploaded clip
+print_config: False
+
+# Dataset overrides (video_path must be supplied at launch time)
+dataset:
+  nframes: -1  # process all frames of the clip; set to a positive int to cap
+
+# Tracker state: dump all module outputs to disk so the converter can read them
+state:
+  save_file: "states/${experiment_name}.pklz"
+  load_file: null
+
+# Visualization disabled: we only consume the .pklz tracker state, not a video.
+# (The minimap callback also crashes on empty/short clips, so keep it off.)
+visualization:
+  save_videos: False
+
+# Configure Hydra output directory
+project_dir: "${hydra:runtime.cwd}"
+hydra:
+  output_subdir: "configs"
+  job:
+    chdir: True
+  run:
+    dir: "outputs/${experiment_name}/${now:%Y-%m-%d}/${now:%H-%M-%S}"
+  sweep:
+    dir: "multirun_outputs/${experiment_name}/${now:%Y-%m-%d}/${now:%H-%M-%S}"

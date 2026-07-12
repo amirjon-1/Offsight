@@ -1,0 +1,48 @@
+# ── OS junk ──────────────────────────────────────────────
+.DS_Store
+._*
+Thumbs.db
+*.swp
+
+# ── Secrets (only .env.example templates are tracked) ──────
+.env
+.env.*
+!.env.example
+
+# ── Node / JS ──────────────────────────────────────────────
+node_modules/
+dist/
+*.log
+npm-debug.log*
+
+# ── Python ─────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# ── CV model weights (re-download on the new machine) ──────
+vision/sn-gamestate/pretrained_models/
+
+# ── CV pipeline run dirs / outputs ─────────────────────────
+vision/**/outputs/
+
+# ── Test clips & sampled video (re-generatable) ────────────
+vision/sn-gamestate/data/clips/
+*.mp4
+
+# ── SoccerNet raw dataset / label downloads ────────────────
+scripts/sample_data/
+data/SoccerNetGS/
+**/*-Labels-GameState.json
+
+# ── Backend per-upload run artifacts (demo-cases/ is kept) ─
+offsight/backend/data/uploads/
+
+# ── Embedded third-party CV repos (have their own .git) ────
+# Re-clone these fresh on the new machine. Our custom edits are copied out to
+# the tracked vision-config/ folder and copied back after cloning.
+vision/tracklab/
+vision/sn-gamestate/

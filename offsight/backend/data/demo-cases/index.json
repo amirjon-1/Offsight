@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "id": "SNGS-120",
+      "action_class": "Foul",
+      "difficulty": "foul",
+      "num_frames": 750,
+      "action_frame": 608,
+      "description": "SoccerNet GSR clip SNGS-120 \u2014 labelled 'Foul'. 750 frames @ 25fps; call at frame 608 (t=24.32s)."
+    },
+    {
+      "id": "SNGS-117",
+      "action_class": "Offside",
+      "difficulty": "borderline",
+      "num_frames": 750,
+      "action_frame": 610,
+      "description": "SoccerNet GSR clip SNGS-117 \u2014 labelled 'Offside'. 750 frames @ 25fps; call at frame 610 (t=24.4s)."
+    },
+    {
+      "id": "SNGS-134",
+      "action_class": "Offside",
+      "difficulty": "borderline",
+      "num_frames": 750,
+      "action_frame": 615,
+      "description": "SoccerNet GSR clip SNGS-134 \u2014 labelled 'Offside'. 750 frames @ 25fps; call at frame 615 (t=24.6s)."
+    },
+    {
+      "id": "SNGS-119",
+      "action_class": "Clearance",
+      "difficulty": "clear",
+      "num_frames": 750,
+      "action_frame": 164,
+      "description": "SoccerNet GSR clip SNGS-119 \u2014 labelled 'Clearance'. 750 frames @ 25fps; call at frame 164 (t=6.56s)."
+    }
+  ]
+}

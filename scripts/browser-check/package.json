@@ -1,0 +1,13 @@
+{
+  "name": "offsight-browser-check",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Playwright dry-run harness for the OffSight frontend (dev tooling only).",
+  "scripts": {
+    "dryrun": "node dryrun.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.61.1"
+  }
+}
