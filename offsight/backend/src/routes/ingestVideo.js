@@ -46,7 +46,7 @@ if (CV_WORKER_URL) {
   // POST /api/ingest-video — forward raw bytes to the worker, relay its response.
   router.post(
     "/ingest-video",
-    express.raw({ type: () => true, limit: "300mb" }),
+    express.raw({ type: () => true, limit: "1gb" }),
     async (req, res, next) => {
       try {
         if (!req.body || !req.body.length) {
@@ -103,7 +103,7 @@ if (CV_WORKER_URL) {
   // POST /api/ingest-video?actionClass=Offside  (body = raw video bytes)
   router.post(
     "/ingest-video",
-    express.raw({ type: () => true, limit: "300mb" }),
+    express.raw({ type: () => true, limit: "1gb" }),
     async (req, res, next) => {
       try {
         if (!req.body || !req.body.length) {
